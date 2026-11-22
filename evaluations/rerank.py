@@ -1,5 +1,6 @@
 
 import json
+from collections.abc import Sequence
 from pathlib import Path
 
 from evaluations.run_judge_batch import find_pending_evaluations
@@ -9,8 +10,9 @@ from sentence_transformers import CrossEncoder
 EVALUATION_DIR = Path(__file__).parent
 
 
-def rerank_candidates(candidate_pairs, model):
-    # Prepare the query and chunk text for the cross-encoder.
+def rerank_candidates(
+    candidate_pairs: Sequence[tuple[str, str, dict]], model: CrossEncoder
+) -> dict[str, list[dict]]:
     cross_encoder_pairs = [
         (query, result["text"])
         for query_id, query, result in candidate_pairs
@@ -24,7 +26,6 @@ def rerank_candidates(candidate_pairs, model):
     if len(scores) != len(candidate_pairs):
         raise ValueError("Cross-encoder score count mismatch")
 
-    # Group scored results under their query IDs.
     reranked_by_query = {}
     for (query_id, query, result), score in zip(candidate_pairs, scores):
         if query_id not in reranked_by_query:
@@ -32,7 +33,6 @@ def rerank_candidates(candidate_pairs, model):
         else:
             reranked_by_query[query_id].append((result, float(score)))
 
-    # Rank the results for each query from highest to lowest score.
     for results in reranked_by_query.values():
         results.sort(key=lambda x: x[1], reverse=True)
 
@@ -52,7 +52,7 @@ def rerank_candidates(candidate_pairs, model):
     return final_results_by_query
 
 
-def main():
+def main() -> None:
     baseline_path = EVALUATION_DIR / "results" / "dense_baseline.json"
     output_path = EVALUATION_DIR / "results" / "cross_encoder_reranked.json"
 

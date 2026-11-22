@@ -1,10 +1,16 @@
 import json
 import os
+from collections.abc import Iterable
+from pathlib import Path
+
+from langchain_core.prompt_values import PromptValue
+from langchain_core.runnables import Runnable
 
 from evaluations.judge_relevance import judge_relevance
 from evaluations.llm import create_judge_llm
+from evaluations.schemas import RelevanceJudgement
 
-def load_completed_pairs(file_path: str):
+def load_completed_pairs(file_path: str | Path) -> set[tuple[str, str]]:
     with open(file_path, "r", encoding="utf-8") as file:
         data = json.load(file)
         
@@ -15,7 +21,10 @@ def load_completed_pairs(file_path: str):
         
     return pairs
 
-def find_pending_evaluations(baseline_file_path: str, completed_pairs):
+def find_pending_evaluations(
+    baseline_file_path: str | Path,
+    completed_pairs: set[tuple[str, str]],
+) -> list[tuple[str, str, dict]]:
     with open(baseline_file_path, "r", encoding="utf-8") as file2:
         data2 = json.load(file2)
         
@@ -36,7 +45,7 @@ def find_pending_evaluations(baseline_file_path: str, completed_pairs):
                 
     return pending_evaluations
 
-def save_checkpoint(file_path, judgement_record):
+def save_checkpoint(file_path: str | Path, judgement_record: dict) -> None:
     with open(file_path, "r", encoding="utf-8") as file:
         data = json.load(file)
         
@@ -53,7 +62,11 @@ def save_checkpoint(file_path, judgement_record):
     
     os.replace(temp_path, file_path)
     
-def run_batch(pending_evaluations, llm, checkpoint_path):
+def run_batch(
+    pending_evaluations: Iterable[tuple[str, str, dict]],
+    llm: Runnable[PromptValue, RelevanceJudgement],
+    checkpoint_path: str | Path,
+) -> None:
     for query_id, query_text, result in pending_evaluations:
         grading = judge_relevance(query_text, result["text"], llm)
         judgement_record = {

@@ -2,7 +2,7 @@ import json
 
 from pathlib import Path
 
-def save_chunk_records(chunk_records: list[dict], output_path: Path, mode="append"):
+def save_chunk_records(chunk_records: list[dict], output_path: str | Path, mode: str = "append") -> None:
     modes = ["append", "overwrite"]
     if mode not in modes:
         raise ValueError ("Select a mode: append or overwrite")
@@ -21,7 +21,7 @@ def save_chunk_records(chunk_records: list[dict], output_path: Path, mode="appen
             json_string=json.dumps(chunk_record)
             f.write(json_string + "\n")
             
-def load_chunk_records(chunk_records_file: Path) -> tuple[list[dict], list[dict]]:
+def load_chunk_records(chunk_records_file: str | Path) -> tuple[list[dict], list[dict]]:
     chunk_records_file=Path(chunk_records_file).resolve()
     
     valid_records=[]

@@ -19,7 +19,7 @@ EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
 GENERATION_MODEL = "gpt-oss:20b"
 
 
-def main():
+def main() -> None:
     qdrant_url = os.getenv("QDRANT_URL")
 
     if not qdrant_url:

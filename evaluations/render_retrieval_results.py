@@ -16,11 +16,11 @@ metadata = data["metadata"]
 queries = data["queries"]
 
 
-def esc(value):
+def esc(value: object) -> str:
     return escape(str(value), quote=True)
 
 
-def build_result_card(result):
+def build_result_card(result: dict) -> str:
     rank = result["rank"]
     point_id = result["point_id"]
     score = result["score"]
@@ -52,7 +52,7 @@ def build_result_card(result):
     """
 
 
-def build_query_panel(query, active=False):
+def build_query_panel(query: dict, active: bool = False) -> str:
     query_id = query["query_id"]
     topic = query.get("topic", "")
     query_text = query["query"]

@@ -14,7 +14,7 @@ from research_rag.generation.answer_generator import (
 )
 
 
-def main():
+def main() -> None:
     baseline_path = (
         Path(__file__).resolve().parent
         / "results"
@@ -24,7 +24,6 @@ def main():
     with baseline_path.open(encoding="utf-8") as f:
         baseline = json.load(f)
 
-    # Start with q2: Direct Preference Optimization
     query_data = next(
         q for q in baseline["queries"]
         if q["query_id"] == "q2"

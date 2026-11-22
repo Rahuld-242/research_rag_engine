@@ -15,7 +15,7 @@ def clean_topic_names(topic_parts: list[str]) -> list[str]:
     cleaned_topics=[_clean_topic_name(topic_part) for topic_part in topic_parts]
     return cleaned_topics
 
-def extract_topic_metadata(document_id: str) -> dict:
+def extract_topic_metadata(document_id: str) -> dict[str, list[str] | str | None]:
     topic_parts = get_topic_parts(document_id)
     topic_names = clean_topic_names(topic_parts)
     
@@ -31,9 +31,3 @@ def extract_topic_metadata(document_id: str) -> dict:
         "subtopic" : subtopic,
         "topic_path" : topic_path
     }
-
-#topic_parts=get_topic_parts("03_Fine_Tuning_and_Alignment/02_Instruction_Tuning_and_Preference_Optimization/DPO.pdf")
-#print(clean_topic_names(topic_parts))
-
-print(extract_topic_metadata("03_Fine_Tuning_and_Alignment/02_Instruction_Tuning_and_Preference_Optimization/DPO.pdf"))
-print(extract_topic_metadata("RAG Survey.pdf"))

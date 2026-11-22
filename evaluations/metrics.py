@@ -1,7 +1,8 @@
 import json
 import math
+from pathlib import Path
 
-def load_grades_by_query(file_path: str) -> dict:
+def load_grades_by_query(file_path: str | Path) -> dict[str, list[int]]:
     
     with open(file_path, "r", encoding="utf-8") as file:
         batch_file = json.load(file)
@@ -23,11 +24,9 @@ def load_grades_by_query(file_path: str) -> dict:
         pairs = grades_by_query[query_id]
         ranks = [rank for rank, grade in pairs]
 
-        # Check for invalid, missing or duplicate ranks
         if any(type(rank) is not int for rank in ranks) or sorted(ranks) != list(range(1, 21)):
             raise ValueError(f"Invalid or incomplete ranks for {query_id}")
 
-        # Check for invalid relevance grades
         if any(type(grade) is not int or grade not in (0, 1, 2) for rank, grade in pairs):
             raise ValueError(f"Invalid relevance grade for {query_id}")
         grades_by_query[query_id].sort()

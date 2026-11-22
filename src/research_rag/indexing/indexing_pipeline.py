@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from research_rag.ingestion.records import (build_chunk_records, get_processed_document_ids)
 from research_rag.indexing.embeddings import embed_chunk_records
@@ -12,17 +13,23 @@ from research_rag.indexing.vector_store import (
 from research_rag.ingestion.persistence import (load_chunk_records, save_chunk_records)
 from research_rag.ingestion.discovery import find_unprocessed_pdf_files
 
+if TYPE_CHECKING:
+    from docling.chunking import HybridChunker
+    from docling.document_converter import DocumentConverter
+    from sentence_transformers import SentenceTransformer
+
+
 def run_indexing_pipeline(
-    chunk_records_path: Path,
+    chunk_records_path: str | Path,
     root_dir: Path,
-    converter,
-    chunker,
-    model,
+    converter: "DocumentConverter",
+    chunker: "HybridChunker",
+    model: "SentenceTransformer",
     qdrant_url: str,
     collection_name: str,
     vector_size: int,
     batch_size: int
-):
+) -> None:
         
     chunk_records_path = Path(chunk_records_path).resolve()
     

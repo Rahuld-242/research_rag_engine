@@ -168,6 +168,7 @@ def test_build_chunk_records(monkeypatch, tmp_path):
 
     pdf_1 = tmp_path / "paper_1.pdf"
     pdf_2 = tmp_path / "paper_2.pdf"
+    pdf_files = [pdf_1, pdf_2]
 
     chunk_1 = MagicMock(name="chunk_1")
     chunk_2 = MagicMock(name="chunk_2")
@@ -213,6 +214,7 @@ def test_build_chunk_records(monkeypatch, tmp_path):
     )
 
     result = build_chunk_records(
+        pdf_files,
         root_dir,
         converter,
         chunker,
@@ -233,7 +235,7 @@ def test_build_chunk_records(monkeypatch, tmp_path):
     assert result[2]["chunk"] is chunk_3
 
     mock_chunk_documents.assert_called_once_with(
-        root_dir.resolve(),
+        pdf_files,
         converter,
         chunker,
     )

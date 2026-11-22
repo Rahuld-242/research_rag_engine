@@ -1,4 +1,5 @@
 
+from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_ollama import ChatOllama
 
@@ -34,7 +35,7 @@ Rules:
 ])
 
 
-def create_generation_llm(model_name: str = "gpt-oss:20b"):
+def create_generation_llm(model_name: str = "gpt-oss:20b") -> ChatOllama:
     return ChatOllama(
         model=model_name,
         temperature=0,
@@ -42,7 +43,7 @@ def create_generation_llm(model_name: str = "gpt-oss:20b"):
     )
 
 
-def generate_answer(question: str, context: str, llm) -> str:
+def generate_answer(question: str, context: str, llm: BaseChatModel) -> str:
     if not context.strip():
         return INSUFFICIENT_EVIDENCE
     response_messages = ANSWER_PROMPT.format_messages(question=question, context = context)

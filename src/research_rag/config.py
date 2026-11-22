@@ -2,10 +2,9 @@ from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-PROJECT_ROOT=Path(__file__).resolve().parents[2] #Moves up to the parent folder
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 class Settings(BaseSettings):
-    #This will read RAG_SOURCE_DIR from .env and convert it into a Path object
     rag_source_dir: Path
     
     model_config=SettingsConfigDict(
@@ -15,9 +14,7 @@ class Settings(BaseSettings):
     )
     
     @property
-    def sample_papers_dir(self)->Path:
-        #This path if fixed 
+    def sample_papers_dir(self) -> Path:
         return PROJECT_ROOT / "raw_data" / "sample_papers"
     
-#Creating one reusable settings object for the whole project
 settings=Settings()

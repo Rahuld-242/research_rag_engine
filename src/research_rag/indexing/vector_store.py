@@ -1,8 +1,9 @@
 import os
+
+import numpy as np
 from dotenv import load_dotenv
 from qdrant_client import QdrantClient
-from qdrant_client.models import Distance, VectorParams
-from qdrant_client.models import PointStruct
+from qdrant_client.models import CollectionInfo, Distance, PointStruct, UpdateResult, VectorParams
 
 load_dotenv()
 
@@ -15,10 +16,10 @@ def create_qdrant_client(url: str) -> QdrantClient:
     client = QdrantClient(url=url)
     return client
 
-def does_collection_exist(client:QdrantClient, collection_name: str) -> bool:
+def does_collection_exist(client: QdrantClient, collection_name: str) -> bool:
     return client.collection_exists(collection_name=collection_name)
 
-def ensure_qdrant_collection(collection_name: str, vector_size: int, client: QdrantClient):
+def ensure_qdrant_collection(collection_name: str, vector_size: int, client: QdrantClient) -> CollectionInfo:
     
     collection_exists=does_collection_exist(client = client, collection_name = collection_name)
     
@@ -33,8 +34,8 @@ def ensure_qdrant_collection(collection_name: str, vector_size: int, client: Qdr
     return collection_info
 
 def build_qdrant_points(
-    chunk_records : list[dict],
-    embeddings
+    chunk_records: list[dict],
+    embeddings: np.ndarray
 ) -> list[PointStruct]:
     if len(chunk_records)!=len(embeddings):
         raise ValueError(
@@ -58,7 +59,7 @@ def upsert_points(
     client: QdrantClient,
     collection_name: str,
     points: list[PointStruct]
-):
+) -> UpdateResult:
     return client.upsert(
         collection_name = collection_name,
         points = points

@@ -7,7 +7,6 @@ from pprint import pprint
 from evaluations.llm import create_judge_llm
 from evaluations.judge_relevance import judge_relevance
 
-# Configuration
 model_name = "gpt-oss:20b"
 
 input_path = Path("evaluations/results/dense_baseline.json")
@@ -15,13 +14,11 @@ output_path = Path(
     "evaluations/results/judge_proposals_gpt-oss-20b_q1_pilot.json"
 )
 
-# Load retrieval baseline
 with input_path.open("r", encoding="utf-8") as file:
     json_file = json.load(file)
 
 query_data = json_file["queries"][0]
 
-# Create the model once
 llm = create_judge_llm(model_name)
 
 grading_results = []
@@ -46,7 +43,6 @@ for result in query_data["results"][:3]:
 
     grading_results.append(grading_info_dict)
 
-# Add experiment metadata
 output_data = {
     "metadata": {
         "judge_model": model_name,
@@ -59,7 +55,6 @@ output_data = {
     "results": grading_results
 }
 
-# Save proposed judgements
 output_path.parent.mkdir(parents=True, exist_ok=True)
 
 with output_path.open("w", encoding="utf-8") as file:

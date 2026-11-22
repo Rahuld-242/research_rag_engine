@@ -46,7 +46,7 @@ SNAPSHOT_TOP5 = {
 }
 
 
-def build_data(snapshot=False, source_path=SOURCE_PATH):
+def build_data(snapshot: bool = False, source_path: Path = SOURCE_PATH) -> dict:
     if snapshot:
         return {
             "mode": "snapshot",
@@ -117,15 +117,15 @@ def build_data(snapshot=False, source_path=SOURCE_PATH):
     }
 
 
-def grade_cell(grade):
+def grade_cell(grade: int) -> str:
     return f'<span class="grade grade-{grade}" title="Grade {grade}">{grade}</span>'
 
 
-def fmt(value):
+def fmt(value: float) -> str:
     return f"{value:.4f}"
 
 
-def build_html(data):
+def build_html(data: dict) -> str:
     metrics = data["metrics"]
     queries = data["queries"]
     full = data["mode"] == "full"
@@ -289,7 +289,7 @@ def build_html(data):
 </main></body></html>'''
 
 
-def build_markdown(data):
+def build_markdown(data: dict) -> str:
     metrics = data["metrics"]
     queries = data["queries"]
     full = data["mode"] == "full"
@@ -376,7 +376,7 @@ def build_markdown(data):
     return "\n".join(lines)
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--snapshot", action="store_true", help="Generate the summary-only preview without JSON")
     parser.add_argument("--source", type=Path, default=SOURCE_PATH, help="Path to 100-judgement V2 JSON")

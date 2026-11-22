@@ -37,12 +37,12 @@ METRICS = {
 }
 
 
-def load_json(filename):
+def load_json(filename: str | Path) -> dict:
     with open(RESULTS_DIR / filename, "r", encoding="utf-8") as file:
         return json.load(file)
 
 
-def query_metrics(grades):
+def query_metrics(grades: list[int]) -> dict[str, float]:
     """Calculate metrics for one query."""
     return {
         "p5": precision_at_k(grades, 5, relevant_threshold=1),
@@ -54,7 +54,7 @@ def query_metrics(grades):
     }
 
 
-def average_metrics(grades_by_query):
+def average_metrics(grades_by_query: dict[str, list[int]]) -> dict[str, float]:
     """Calculate mean metrics across queries."""
     return {
         "p5": mean_precision_at_k(
@@ -74,7 +74,7 @@ def average_metrics(grades_by_query):
     }
 
 
-def first_direct_rank(grades):
+def first_direct_rank(grades: list[int]) -> int | None:
     """Find the first rank containing direct answer evidence."""
     for rank, grade in enumerate(grades, start=1):
         if grade == 2:
@@ -83,7 +83,9 @@ def first_direct_rank(grades):
     return None
 
 
-def build_report_data(baseline, reranked, judgements):
+def build_report_data(
+    baseline: dict, reranked: dict[str, list[dict]], judgements: dict
+) -> dict:
     """
     Combine the three JSON files.
 
@@ -259,7 +261,7 @@ def build_report_data(baseline, reranked, judgements):
     }
 
 
-def preview(text, max_length=155):
+def preview(text: str, max_length: int = 155) -> str:
     """Shorten chunk text for table previews."""
     clean = " ".join(text.split())
 
@@ -269,7 +271,7 @@ def preview(text, max_length=155):
     return escape(clean)
 
 
-def grade_badge(grade):
+def grade_badge(grade: int) -> str:
     names = {
         0: "0 · Irrelevant",
         1: "1 · Supporting",
@@ -424,7 +426,7 @@ footer {
 """
 
 
-def render_metric_rows(old, new):
+def render_metric_rows(old: dict[str, float], new: dict[str, float]) -> str:
     rows = []
 
     for key, label in METRICS.items():
@@ -447,7 +449,7 @@ def render_metric_rows(old, new):
     return "".join(rows)
 
 
-def render_top_five(rows, use_new_rank):
+def render_top_five(rows: list[dict], use_new_rank: bool) -> str:
     """Display the top five chunks from either ranking."""
 
     if use_new_rank:
@@ -474,7 +476,7 @@ def render_top_five(rows, use_new_rank):
     return "".join(entries)
 
 
-def render_detail_rows(rows):
+def render_detail_rows(rows: list[dict]) -> str:
     """Create the detailed chunk-by-chunk comparison table."""
 
     output = []
@@ -516,7 +518,7 @@ def render_detail_rows(rows):
     return "".join(output)
 
 
-def render_html(data):
+def render_html(data: dict) -> str:
     """Generate the complete standalone HTML report."""
 
     old = data["overall_old"]
@@ -652,7 +654,6 @@ def render_html(data):
     else:
         conclusion = "does not change"
 
-    # Assemble all sections into one HTML document.
     html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -791,7 +792,7 @@ def render_html(data):
     return html
 
 
-def render_markdown(data):
+def render_markdown(data: dict) -> str:
     """Generate a companion Markdown report."""
 
     lines = [
@@ -867,8 +868,7 @@ def render_markdown(data):
     return "\n".join(lines)
 
 
-def main():
-    # Load the three original experiment files.
+def main() -> None:
     baseline = load_json("dense_baseline.json")
 
     reranked = load_json("cross_encoder_reranked.json")
@@ -877,20 +877,17 @@ def main():
         "judge_proposals_gpt-oss-20b_v2_batch.json"
     )
 
-    # Validate the inputs and calculate the comparison.
     report_data = build_report_data(
         baseline,
         reranked,
         judgements
     )
 
-    # Create the reports folder if it does not exist.
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 
     html_path = REPORTS_DIR / "cross_encoder_comparison.html"
     markdown_path = REPORTS_DIR / "cross_encoder_comparison.md"
 
-    # Generate both reports.
     html_path.write_text(
         render_html(report_data),
         encoding="utf-8"
@@ -901,7 +898,6 @@ def main():
         encoding="utf-8"
     )
 
-    # Print a short summary in the terminal.
     print(
         f'Validated {len(report_data["queries"])} queries, '
         f'{report_data["total_chunks"]} chunks'
