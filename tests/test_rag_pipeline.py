@@ -1,6 +1,8 @@
 
 from types import SimpleNamespace
+from unittest.mock import Mock
 
+import pytest
 from langchain_core.messages import AIMessage
 
 from research_rag import rag_pipeline
@@ -138,3 +140,62 @@ def test_context_too_large_for_budget(monkeypatch):
     assert answer == INSUFFICIENT_EVIDENCE
     assert citations == {}
     assert len(llm.calls) == 0
+
+
+@pytest.mark.parametrize("rerank", [False, True])
+def test_candidate_order_before_context_selection(monkeypatch, rerank):
+    question = "What is DPO?"
+    hits = [
+        make_point(f"point-{rank}", 1 / rank, f"paper-{rank}.pdf", f"Passage {rank}")
+        for rank in range(1, 21)
+    ]
+    search = Mock(return_value=hits)
+    llm = FakeLLM()
+    scorer = Mock()
+    scorer.predict.return_value = list(range(20))
+    monkeypatch.setattr(rag_pipeline, "embed_query", Mock())
+    monkeypatch.setattr(rag_pipeline, "search_qdrant", search)
+    monkeypatch.setattr(rag_pipeline, "count_tokens", lambda context: context.count("Text:"))
+
+    _, citations = rag_pipeline.answer_question(
+        question, object(), object(), llm, "test_collection",
+        token_budget=1, reranker=scorer if rerank else None,
+    )
+
+    assert search.call_args.args[-1] == 20
+    rank = 20 if rerank else 1
+    expected = {
+        "rank": rank,
+        "point_id": f"point-{rank}",
+        "score": 1 / rank,
+        "document": f"paper-{rank}.pdf",
+        "text": f"Passage {rank}",
+    }
+    if rerank:
+        scorer.predict.assert_called_once_with([(question, hit.payload["text"]) for hit in hits])
+        expected.update(reranked_rank=1, reranker_score=19.0)
+    else:
+        scorer.predict.assert_not_called()
+    assert citations == {"S1": expected}
+    assert f"[S1]\nDocument: paper-{rank}.pdf\nText: Passage {rank}" in llm.calls[0][1].content
+
+
+def test_reranker_scoring_failure_stops_pipeline(monkeypatch):
+    scorer = Mock()
+    scorer.predict.side_effect = OSError("prediction failed")
+    monkeypatch.setattr(rag_pipeline, "embed_query", Mock())
+    monkeypatch.setattr(
+        rag_pipeline, "search_qdrant",
+        Mock(return_value=[make_point("point-1", 0.95, "paper.pdf", "Passage")]),
+    )
+    build_context = Mock()
+    monkeypatch.setattr(rag_pipeline, "build_context", build_context)
+    llm = FakeLLM()
+
+    with pytest.raises(RuntimeError, match="Cross-encoder reranking failed.*prediction failed"):
+        rag_pipeline.answer_question(
+            "What is DPO?", object(), object(), llm, "test_collection", reranker=scorer,
+        )
+
+    build_context.assert_not_called()
+    assert llm.calls == []
